@@ -1,0 +1,28 @@
+sections:
+  - hero
+
+hero:
+  eyebrow: The bridge between VR and mocap
+  title_lines:
+    - VrMocapBox
+  lead: VrMocapBox connects the VR and motion-capture ecosystems in a simple, fast way.
+  note: VrMocapBox is an open-source project and needs your support. Support it at [github.com/SteelDrEgg/VrMocapBox](https://github.com/SteelDrEgg/VrMocapBox).
+  note_icon: fa-brands fa-github
+  image:
+    light: img/vmb-icon.png
+    dark: img/vmb-icon.png
+    alt: VrMocapBox application icon
+  media:
+    ratio: 1fr 1fr
+    max_width: 420px
+    hide_below: lg
+  actions:
+    - label: Get Started
+      url: docs/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: Tutorials
+      url: tutorials/
+      icon: fa-solid fa-graduation-cap
+      style: ghost
+

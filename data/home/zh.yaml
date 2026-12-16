@@ -1,0 +1,28 @@
+sections:
+  - hero
+
+hero:
+  eyebrow: VR 与动捕生态的桥梁
+  title_lines:
+    - VrMocapBox
+  lead: VrMocapBox 以一种简单快捷的方式将 VR 与动捕生态连接在一起。
+  note: VrMocapBox 是一个开源项目，很需要你的支持，欢迎在 [github.com/SteelDrEgg/VrMocapBox](https://github.com/SteelDrEgg/VrMocapBox) 支持项目。
+  note_icon: fa-brands fa-github
+  image:
+    light: img/vmb-icon.png
+    dark: img/vmb-icon.png
+    alt: VrMocapBox 应用图标
+  media:
+    ratio: 1fr 1fr
+    max_width: 420px
+    hide_below: lg
+  actions:
+    - label: 安装
+      url: docs/vmb/install/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: 教程
+      url: tutorials/
+      icon: fa-solid fa-graduation-cap
+      style: ghost
+

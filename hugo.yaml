@@ -82,7 +82,7 @@ params:
 
   ui:
     preset: github
-    preset_menu: [paper, slate, github, ink, news, terminal]
+    preset_menu: false
     dark_mode:
       show_menu: true
     breadcrumb: true

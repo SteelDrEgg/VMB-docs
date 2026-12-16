@@ -1,4 +1,8 @@
-.td-site-header .td-nav-title {
+/* Brand name without the theme's wide tracking: the navbar title (home
+   page) and the sidebar wordmark (docs pages, where the navbar brand is
+   hidden in favour of the sidebar's). */
+.td-site-header .td-nav-title,
+.td-shell-wordmark {
   margin-inline-end: 0;
   letter-spacing: 0;
 }

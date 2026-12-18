@@ -1,23 +1,26 @@
 ---
 title: "将 VRChat 面捕用于 Warudo"
 linkTitle: "VRChat 面捕用于 Warudo"
-description: "把 VRChat 模型自带的原生面捕设置带进 Warudo，用 VMB 驱动表情。"
+description: "在 Warudo 中连接 Native 或 VRCFT 角色，检查表情和视线，按需设置输入映射。"
 weight: 20
 categories: [Tutorial]
 ---
 
-很多 VRChat 模型已经调好了原生面捕：哪个追踪数值驱动哪个形态键，都写在模型里。本教程把这套设置原样带进 Warudo，再由 VMB 把面捕数据发过去，模型在 Warudo 里的表情就会和在 VRChat 里一样。
+本教程使用 VMB 驱动 Native 或 VRCFT 角色。新导出的 Face Profile v2 需要 Warudo 端的 VMB Face Tracking 0.2.0。旧版 v1 角色无需重新导出。
+
+> [!TIP]
+> 使用 VMB 的 Warudo Exporter？先按[从 Unity 导出 Warudo 角色]({{< relref "/tutorials/unity-warudo-exporter" >}})生成 `.warudo` 文件，再从[第 5 步](#5-在-warudo-中添加-vmb-face-tracking)继续。下方第 1–4 步供使用 Pumkin 或手动烘焙 Profile 的用户参考。
 
 整个流程分三部分：
 
-1. 在 Unity 里给模型装上 VMB FT Exporter，导出带 Profile 的 `.warudo` 模型。
+1. 导出内嵌 Face Profile 的 `.warudo` 角色。
 2. 在 Warudo 里添加 VMB Face Tracking 资源，绑定到角色。
 3. 在 VMB 里添加 VMB 面捕输出，把面捕数据发给 Warudo。
 
 ## 准备工作
 
-- 一个在 VRC Avatar Descriptor 上启用了 VRChat 原生面捕的模型 Unity 工程。使用旧版 VRCFT 参数的模型不受支持。
-- 能把模型导出为 `.warudo` 的工具：Pumkin's Warudo Exporter（推荐，见[第 4 步](#4-烘焙-profile)），或 Warudo 官方 SDK（实验性）。
+- 已按作者说明安装 Native 或 VRCFT 面捕方案的 Unity 角色工程。
+- 能把模型导出为 `.warudo` 的工具：Pumkin's Warudo Exporter（仅支持 Native 自动烘焙，见[第 4 步](#4-烘焙-profile)），或 Warudo 官方 SDK（实验性）。
 - 已安装 Warudo 和 VMB，并且 VMB 里已经有一个面捕输入（本教程以 iFacialMocap 为例）。
 
 已测试的版本：Unity 2022.3.22f1、VRChat Avatars SDK 3.10.7、NDMF 1.15.3、Pumkin's Warudo Exporter 1.6.2。官方 SDK 路径在 Warudo SDK 0.12.0、Unity 2021.3.45f2 上测试。
@@ -58,30 +61,30 @@ Warudo 插件只装一份：订阅了创意工坊就不要再手动放文件。�
 
 ### 这个组件做什么
 
-VRChat 模型的原生面捕设置写在 VRC Avatar Descriptor 里，由 VRChat 在游戏内执行。Warudo 读不懂这些设置，模型导出成 `.warudo` 后，这部分信息就丢了。
+Warudo 需要一份 Face Profile 才能把 VMB 的面捕数据交给角色。
 
 VMB FT Exporter 负责在导出前把这些设置保存下来。它做两件事：
 
 1. **提取**：分析模型的面捕设置，整理成一份 Profile。
 2. **烘焙**（Bake）：把 Profile 嵌入导出的 `.warudo` 模型里。
 
-Profile 是一份映射表，记录每个面捕数值（比如张嘴、眨眼、视线）应该驱动哪些形态键或 Animator 参数，以及怎样驱动。模型加载进 Warudo 后，VMB Face Tracking 读取嵌在模型里的 Profile，按和 VRChat 相同的规则，把 VMB 发来的面捕数据写到模型上。所以面捕效果取决于模型本身的设置，不需要在 Warudo 里重新调。
+Native 配置记录表情到形态键或 Animator 参数的映射。VRCFT 配置记录角色声明的输入，由角色的 FX 控制器处理表情。
 
 ### 检查识别结果
 
-可以点一下组件上的 **Analyze**，确认它识别到了模型的面捕设置。没识别到时会显示 `No face tracking detected.` 或 `Legacy VRCFT detected. Unsupported.`。
+保留 **Mode → Auto**，点击 **Analyze**。Auto 优先使用已启用的 Native，否则检查 VRCFT。两套配置并存时可以手动选择。
 
 导出时默认跳过未激活的网格。如果模型的某些网格平时隐藏、运行时才打开，在 **Advanced** 中勾选 **Include Inactive Meshes**。
 
 ## 4. 烘焙 Profile
 
-烘焙方式取决于你用什么工具导出模型，二选一即可。
+使用 VRCFT 时，请按[直接导出教程]({{< relref "/tutorials/unity-warudo-exporter" >}})生成角色，然后继续第 5 步。下面介绍 Pumkin 的 Native 自动烘焙和官方 SDK 的手动烘焙。
 
-推荐使用 Pumkin's Warudo Exporter，可以在作者的 [Patreon 页面](https://www.patreon.com/notPumkin/posts/warudo-exporter-131719177)获取。Warudo 官方 SDK 基于 Unity 2021，而 VRChat 模型工程通常是 Unity 2022，用官方 SDK 就得把模型迁移到另一个 Unity 2021 工程里再导出。Pumkin's Warudo Exporter 可以直接在 VRChat 模型所在的 Unity 2022 工程里导出 `.warudo` 模型，方便很多。
+Pumkin 可从作者的 [Patreon 页面](https://www.patreon.com/notPumkin/posts/warudo-exporter-131719177)获取。
 
 ### 使用 Pumkin's Warudo Exporter
 
-什么都不用做。Pumkin 导出时，VMB 会自动烘焙 Profile，组件上也会显示 *Pumkin bakes automatically.*
+确认 **Analyze** 显示 **Native**。Pumkin 导出时自动嵌入配置，无需点 **Bake Profile**。
 
 唯一要确认的是：在 Pumkin's Warudo Exporter 中勾选 **Assign FX Controller to Avatar Animator**。很多模型的面捕要经过 FX 控制器驱动，不勾选的话表情不会动。
 
@@ -105,6 +108,8 @@ Profile 是一份映射表，记录每个面捕数值（比如张嘴、眨眼、
 
 ## 5. 在 Warudo 中添加 VMB Face Tracking
 
+开始前，在 [Steam 创意工坊](https://steamcommunity.com/sharedfiles/filedetails/?id=3857134932)订阅 **VMB Face Tracking**。已经手动安装过的用户请跳过订阅，避免重复安装。
+
 在 Warudo 中加载刚导出的角色，然后点击添加资源，在 **VMB** 分类下选择 **VMB Face Tracking**。
 
 ![添加 VMB Face Tracking 资源](warudo-add-vmb-face-asset.png)
@@ -115,7 +120,7 @@ Profile 是一份映射表，记录每个面捕数值（比如张嘴、眨眼、
 
 确认 **Enable Receiver** 为 **Yes**，**Port** 保持默认的 `39590`。
 
-设置好后，**Mapping** 一栏应显示 `Ready` 和目标数量，末尾的 `(embedded)` 表示正在使用模型内嵌的 Profile。**Face Profile** 留空即可，它只在模型没有内嵌 Profile 时用来选择外部 JSON。
+设置好后，**Profile Status** 一栏应显示 `Ready` 和目标数量，末尾的 `(embedded)` 表示正在使用模型内嵌的 Profile。**Face Profile** 留空即可，它只在模型没有内嵌 Profile 时用来选择外部 JSON。
 
 ## 6. 在 VMB 中添加 VMB 面捕输出
 
@@ -133,6 +138,21 @@ Profile 是一份映射表，记录每个面捕数值（比如张嘴、眨眼、
 
 ![把面捕输入路由到 Warudo face](vmb-setup-ifacialmocap-forward.png)
 
+## 可选：用蓝图设置动画参数 {#animator-parameters}
+
+以 Hash 原生面捕为例，查[面捕兼容性表]({{< relref "/docs/integrations/warudo/compatibility" >}})中 Hash 这一行的「动画参数」列，可以看到需要把 `EyeTrackingActive` 和 `LipTrackingActive` 都设为 `1`。如果你使用其他作者的面捕，请按对应行或作者说明设置。无需修改参数时，直接跳到[第 7 步](#7-确认效果)。
+
+等角色加载完成后，在 Warudo 的蓝图页面新建一个蓝图，命名为 `Enable FT`。
+
+1. 添加一个 **On Enable Blueprint** 节点。Hash 的两个参数都是 Float 类型，所以从 **Animation** 分类添加两个 **Set Animator Controller Float** 节点。
+2. 两个节点的 **Asset** 都选择前面绑定的角色（图中为 **Character 1**）。
+3. 第一个节点的 **Parameter** 选择 `EyeTrackingActive`，第二个选择 `LipTrackingActive`。两个节点的 **Value** 都填 `1`。
+4. 将 **On Enable Blueprint** 的 **Exit** 连到第一个参数节点的 **Enter**，再将第一个节点的 **Exit** 连到第二个节点的 **Enter**。
+
+![用 On Enable Blueprint 依次设置两个 Float 参数](warudo-animator-parameters.png)
+
+启用蓝图后检查相应动作。**On Enable Blueprint** 在蓝图启用时执行一次。如果连线前蓝图已经启用，或换角色后参数复位，等角色加载完成再关闭并重新启用蓝图。
+
 ## 7. 确认效果
 
 Warudo 中 VMB Face Tracking 资源的顶部显示 **Receiving face data** 时，说明数据已经到达。试着张嘴、单眼眨眼、左右看，确认模型跟着动。如果左右反了，切换 **Mirror Tracking**。如果眼睛不会动，请尝试切换 **Eye Bone Tracking** 的不同设置（**Profile**、**On**、**Off**）。
@@ -141,12 +161,14 @@ Warudo 中 VMB Face Tracking 资源的顶部显示 **Receiving face data** 时�
 
 ![Warudo 中的效果](warudo-salt-fermate-smile.png)
 
+通过[输入映射]({{< relref "/docs/integrations/warudo/face-tracking#input-mapping" >}})可以预览参数值、增强或减弱表情，也可以调整视线的响应范围。
+
 ## 常见问题
 
 | 现象 | 处理方法 |
 |---|---|
-| Analyze 显示 `Legacy VRCFT detected. Unsupported.` | 模型使用的是旧版 VRCFT 参数，不受支持。确认模型作者是否提供原生面捕版本。 |
-| Warudo 没有收到数据 | 检查 **Enable Receiver** 是否开启，VMB 中输出类型是否为 VMB face、路由是否勾选、端口是否一致，以及是否有其他程序占用同一端口。打开 **Monitor UE Values** 可以查看收到的原始数值。 |
-| 收到数据但表情不动 | 查看 **Mapping** 是否为 `Ready`。使用 Pumkin 时确认勾选了 **Assign FX Controller to Avatar Animator**。再检查有没有其他蓝图在驱动同一个形态键。 |
+| Analyze 没有识别出 VRCFT | 确认 Unity 插件已升级到 0.2.0，按作者要求安装依赖，选择 VRCFT 后重新分析。 |
+| Warudo 没有收到数据 | 检查 **Enable Receiver** 是否开启，VMB 中输出类型是否为 VMB face、路由是否勾选、端口是否一致，以及是否有其他程序占用同一端口。 |
+| 收到数据但表情不动 | 查看 **Profile Status** 是否为 `Ready`。检查是否需要[用蓝图设置动画参数](#animator-parameters)。使用 Pumkin 时确认勾选了 **Assign FX Controller to Avatar Animator**。再检查有没有其他蓝图在驱动同一个形态键。 |
 | 能眨眼但眼球不转 | 把 **Eye Bone Tracking** 从 **Profile** 改为 **On**，并确认模型有 Humanoid 双眼。视线幅度过大或转了两次时，改回 **Profile** 或选 **Off**。 |
 | 表情和 VRChat 里不完全一样 | Warudo 不运行 VRChat 的交互校准，部分权重的计算方式也可能不同，属于已知限制。 |

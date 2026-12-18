@@ -14,4 +14,4 @@ icon: fa-solid fa-puzzle-piece
 | 让 Warudo 角色跟随表情和视线 | [VMB 面捕输出]({{< relref "/docs/outputs/vmb-face" >}}) 和 [Face Tracking]({{< relref "/docs/integrations/warudo/face-tracking" >}}) |
 | 已收到数据，但眼睛或嘴巴不动 | [面捕兼容性与作者参数]({{< relref "/docs/integrations/warudo/compatibility" >}}) |
 
-使用 Pumkin 的完整示例见[将 VRChat 面捕用于 Warudo]({{< relref "/tutorials/vrchat-face-warudo" >}})。
+[使用 Pumkin 导出角色]({{< relref "/tutorials/unity-warudo-exporter#pumkin" >}})
